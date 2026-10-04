@@ -1,0 +1,19 @@
+name: Verify bundled research assets
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Verify source structure and bundled research assets
+        run: python scripts/verify_repository.py --quick

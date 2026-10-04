@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "scope": "Paper figures and descriptive out-of-sample checks",
+  "files": [
+    {
+      "path": "figure_sources/rq1_all_instance_metrics.csv",
+      "bytes": 105101,
+      "sha256": "c2a4db9c83b1140947b0cd329b9fdbb44e25388a7ba373623cc944d7606c27c4"
+    },
+    {
+      "path": "figure_sources/rq3_model_vertex_metrics.csv",
+      "bytes": 1242516,
+      "sha256": "6ba0427bbb77af8a1b4476c38fb510bc89b540e15aeff2b79e1194e15b65cd18"
+    },
+    {
+      "path": "figure_sources/rq3_table_05.csv",
+      "bytes": 3033,
+      "sha256": "7b15b63a26dea8bbb394752af565f838227f75df7f2ee0dc944f3a204798596d"
+    },
+    {
+      "path": "figure_sources/rq4_deletion_curves.csv",
+      "bytes": 235203,
+      "sha256": "b296b4294e14229f430bedd2cbc824683ba3f1c2687688202565a22ce2c64f3c"
+    },
+    {
+      "path": "figure_sources/rq5_all_instance_metrics.csv",
+      "bytes": 275738,
+      "sha256": "2f0fa2cc79b28fa71675c215ef115a462166f79a81082fcb050a4f20f4c7607a"
+    },
+    {
+      "path": "figures/Fig1.png",
+      "bytes": 179103,
+      "sha256": "89b4b72a27db27aed11d72760acbf9c0a371e743416e941346004402cab0fc7c"
+    },
+    {
+      "path": "figures/Fig2.png",
+      "bytes": 179857,
+      "sha256": "f7e8c2fb7eb5a18862ee5e7b3ba4369a748c1ae7f430e0c606065ec7651b7048"
+    },
+    {
+      "path": "figures/Fig3.png",
+      "bytes": 360989,
+      "sha256": "41e431bab863e310f8641bba9a4c4e481eebf3aa4560fa89f9c746690821f47b"
+    },
+    {
+      "path": "figures/Fig4.png",
+      "bytes": 247111,
+      "sha256": "476b5fe73bc8f14dea5722792912deead2fef4958fe896a4cad64042a8b7174d"
+    },
+    {
+      "path": "oos_sensitivity/manifest.json",
+      "bytes": 23085,
+      "sha256": "712036be31400f8450b6d3c05b298553055b9afd2dd34f072f35b52c60b3163d"
+    },
+    {
+      "path": "oos_sensitivity/rq2_oos_pairwise_descriptive.csv",
+      "bytes": 9136,
+      "sha256": "6d3b7135150412105630a224ac4639067007817488303adf7952e3b530bf0213"
+    },
+    {
+      "path": "oos_sensitivity/rq3_oos_correlation_descriptive.csv",
+      "bytes": 785,
+      "sha256": "5c86f27c6b793b366bad183a31abc3ee633030a7e5acd12299078c9c4b9f96f2"
+    },
+    {
+      "path": "oos_sensitivity/rq3_oos_vertex_descriptive.csv",
+      "bytes": 37794,
+      "sha256": "d8f7128c47b82a0ff36f06115c7559c4ad8435905e2c219dd6b5e8b61fc30fce"
+    },
+    {
+      "path": "oos_sensitivity/rq5_perturbed_coordinates.csv",
+      "bytes": 2074,
+      "sha256": "11c1cfe5a822b9cebc4396ff897e573b5e33d46fabe9d1f494a63be72c2c3298"
+    }
+  ]
+}

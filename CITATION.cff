@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: "XAI reliability evaluation for intrusion detection systems"
+message: "Please cite this research code and the accompanying article when available."
+type: software
+repository-code: "https://github.com/AhmetNailTastan/xai-ids-reliability"
+authors:
+  - family-names: "Taştan"
+    given-names: "Ahmet Nail"
+    orcid: "https://orcid.org/0000-0001-9613-8570"
+  - family-names: "Ülkü"
+    given-names: "Eyüp Emre"

@@ -1,0 +1,37 @@
+# Local datasets, trained models, and full experiment outputs
+data/*
+!data/README.md
+revision_runs/
+submission_v*/
+RELEASE_CHECKLIST.md
+generated_figures/
+laptop_test_results/
+verification_reports/
+publication_package_v1/
+validation/
+paper_results/
+checkpoints/
+*_checkpoints/
+*.pkl
+*.pickle
+*.joblib
+*.pt
+*.pth
+*.h5
+*.bin
+*.npz
+
+# Local environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
