@@ -132,55 +132,11 @@ def figure_one() -> None:
 
 
 def figure_two() -> None:
-    vertex = pd.read_csv(RQ3_VERTEX)
-    vertex = vertex.loc[(vertex.feature_space == "canonical_union")
-                        & (vertex.xai_metric == "instance_spearman_mean")]
-    table = pd.read_csv(RQ3_TABLE).set_index("scope_name")
-    assert len(vertex) == 900
-    fig, axes = plt.subplots(1, 2, figsize=(6.3, 2.9))
-    for col, dataset in enumerate(DATASETS):
-        ax = axes[col]
-        panel = vertex.loc[vertex.dataset == dataset]
-        assert len(panel) == 450
-        for model in MODELS:
-            group = panel.loc[panel.model == model]
-            assert len(group) == 50
-            ax.scatter(group.f1_macro, group.xai_stability_mean,
-                       s=8, marker=MARKERS[model], color=COLORS[model],
-                       alpha=0.55, linewidths=0, rasterized=True)
-            ax.scatter([group.f1_macro.mean()], [group.xai_stability_mean.mean()],
-                       s=32, marker=MARKERS[model], color=COLORS[model],
-                       edgecolors="black", linewidths=0.55, zorder=4)
-        x = panel.f1_macro.to_numpy()
-        y = panel.xai_stability_mean.to_numpy()
-        no_lr = panel.loc[panel.model != "LR"]
-        for subset, color, style in ((panel, "#202020", "--"),
-                                     (no_lr, "#8C3A5A", ":")):
-            xx = subset.f1_macro.to_numpy()
-            yy = subset.xai_stability_mean.to_numpy()
-            slope, intercept = np.polyfit(xx, yy, 1)
-            line_x = np.linspace(xx.min(), xx.max(), 100)
-            ax.plot(line_x, slope * line_x + intercept,
-                    color=color, linestyle=style, linewidth=1.2)
-        all_r = table.loc[f"{dataset}_all_models"].marginal_pearson_r
-        no_lr_r = table.loc[f"{dataset}_without_lr"].marginal_pearson_r
-        assert abs(np.corrcoef(x, y)[0, 1] - all_r) < 1e-12
-        assert abs(np.corrcoef(no_lr.f1_macro, no_lr.xai_stability_mean)[0, 1] - no_lr_r) < 1e-12
-        ax.text(0.02, 0.025, f"Pearson r: all {all_r:.3f}; no LR {no_lr_r:.3f}",
-                transform=ax.transAxes, fontsize=7.4, va="bottom")
-        setup_axis(ax, f"({chr(ord('a') + col)}) {LABELS[dataset]}",
-                   "Model-level SHAP stability" if col == 0 else None)
-        ax.set_xlabel("Fold-safe macro-F1")
-        ax.set_xlim(x.min() - 0.07 * np.ptp(x), x.max() + 0.09 * np.ptp(x))
-        ax.set_ylim(y.min() - 0.07 * np.ptp(y), min(1.01, y.max() + 0.07 * np.ptp(y)))
-    fig.subplots_adjust(left=0.10, right=0.97, top=0.89, bottom=0.28, wspace=0.20)
-    model_legend(fig, 0.088)
-    fig.legend(handles=[
-        Line2D([], [], color="#202020", linestyle="--", label="All models"),
-        Line2D([], [], color="#8C3A5A", linestyle=":", label="Excluding LR"),
-    ], loc="lower center", bbox_to_anchor=(0.5, 0.005), ncol=2,
-        frameon=False, fontsize=8.2)
-    export(fig, 2)
+    from plot_rq3_oos_figure import render
+
+    inference = ROOT / "results" / "rq3_oos_inference"
+    render(inference / "rq3_oos_nine_seed_vertices.csv",
+           inference / "rq3_oos_seed_bootstrap_ci.csv", OUT / "Fig2.png")
 
 
 def figure_three() -> None:

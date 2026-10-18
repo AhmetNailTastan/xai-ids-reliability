@@ -12,7 +12,10 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1] / "results"
-INCLUDED_DIRS = ("figure_sources", "figures", "oos_sensitivity")
+INCLUDED_DIRS = (
+    "figure_sources", "figures", "oos_sensitivity", "rq3_oos_inference",
+    "rq4_mask_sensitivity",
+)
 
 
 def digest(path: Path) -> str:
@@ -24,12 +27,12 @@ def main() -> None:
         path for name in INCLUDED_DIRS for path in (ROOT / name).iterdir()
         if path.is_file()
     )
-    expected_count = 14
+    expected_count = 18
     if len(files) != expected_count:
         raise ValueError(f"Expected {expected_count} paper assets, found {len(files)}")
     manifest = {
         "schema_version": 1,
-        "scope": "Paper figures and descriptive out-of-sample checks",
+        "scope": "Paper figures, out-of-sample checks, RQ3 held-out inference, and RQ4 mask sensitivity",
         "files": [
             {
                 "path": path.relative_to(ROOT).as_posix(),

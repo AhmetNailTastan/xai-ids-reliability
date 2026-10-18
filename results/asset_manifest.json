@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "Paper figures and descriptive out-of-sample checks",
+  "scope": "Paper figures, out-of-sample checks, RQ3 held-out inference, and RQ4 mask sensitivity",
   "files": [
     {
       "path": "figure_sources/rq1_all_instance_metrics.csv",
@@ -34,8 +34,8 @@
     },
     {
       "path": "figures/Fig2.png",
-      "bytes": 179857,
-      "sha256": "f7e8c2fb7eb5a18862ee5e7b3ba4369a748c1ae7f430e0c606065ec7651b7048"
+      "bytes": 159555,
+      "sha256": "164d8ed6ab211de5a85a629ca0003f22dc4b3c4649388388094c54bb50730996"
     },
     {
       "path": "figures/Fig3.png",
@@ -71,6 +71,26 @@
       "path": "oos_sensitivity/rq5_perturbed_coordinates.csv",
       "bytes": 2074,
       "sha256": "11c1cfe5a822b9cebc4396ff897e573b5e33d46fabe9d1f494a63be72c2c3298"
+    },
+    {
+      "path": "rq3_oos_inference/rq3_oos_leave_one_seed_out.csv",
+      "bytes": 12810,
+      "sha256": "01e65b58635435f34813c7fa27a73429fbe6fabff7c3214cb91ec05f4b7c633b"
+    },
+    {
+      "path": "rq3_oos_inference/rq3_oos_nine_seed_vertices.csv",
+      "bytes": 53048,
+      "sha256": "d0863ccb972762958c7a43a03214a3a6feaf30cc264a4696ba309e5bd2b10d9b"
+    },
+    {
+      "path": "rq3_oos_inference/rq3_oos_seed_bootstrap_ci.csv",
+      "bytes": 4106,
+      "sha256": "864a7db8d89779986b84f9e4ed163c0c740fd8e25334bc99f504446c9f79f336"
+    },
+    {
+      "path": "rq4_mask_sensitivity/edgeiiot_group_valid_k5.csv",
+      "bytes": 7590,
+      "sha256": "cb7d3d793f4e182458a33eb6c98c0a3a76a479eab16fcbc9f5d5ea9ccb4f28a9"
     }
   ]
 }

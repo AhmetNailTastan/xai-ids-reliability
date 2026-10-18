@@ -1,4 +1,4 @@
-"""Verify paper result assets and the descriptive OOS summary schema."""
+"""Verify paper result assets and out-of-sample analysis summaries."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1] / "results"
-EXPECTED_MANIFEST_SHA256 = "ac9baa5046108eb2d2983ea2a97a438d3e3989d3490c1bc2e9b17f3e2ad89c05"
+EXPECTED_MANIFEST_SHA256 = "2bc82334f010d2414617794a0403eabaec47aec674c177b65524aa1494d5a916"
 EXPECTED_CSV_ROWS = {
     "figure_sources/rq1_all_instance_metrics.csv": 324,
     "figure_sources/rq3_model_vertex_metrics.csv": 7200,
@@ -22,6 +22,10 @@ EXPECTED_CSV_ROWS = {
     "oos_sensitivity/rq3_oos_correlation_descriptive.csv": 5,
     "oos_sensitivity/rq3_oos_vertex_descriptive.csv": 828,
     "oos_sensitivity/rq5_perturbed_coordinates.csv": 18,
+    "rq3_oos_inference/rq3_oos_seed_bootstrap_ci.csv": 20,
+    "rq3_oos_inference/rq3_oos_leave_one_seed_out.csv": 180,
+    "rq3_oos_inference/rq3_oos_nine_seed_vertices.csv": 810,
+    "rq4_mask_sensitivity/edgeiiot_group_valid_k5.csv": 9,
 }
 
 
@@ -38,6 +42,37 @@ def csv_rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(stream))
 
 
+def average_ranks(values: list[float]) -> list[float]:
+    order = sorted(range(len(values)), key=values.__getitem__)
+    ranks = [0.0] * len(values)
+    start = 0
+    while start < len(order):
+        stop = start + 1
+        while stop < len(order) and values[order[stop]] == values[order[start]]:
+            stop += 1
+        rank = (start + 1 + stop) / 2
+        for index in order[start:stop]:
+            ranks[index] = rank
+        start = stop
+    return ranks
+
+
+def correlation_from_vertices(rows: list[dict[str, str]], estimand: str) -> float:
+    ordered = sorted(rows, key=lambda row: (row["dataset"], row["model"],
+                                              int(row["seed"]), int(row["fold"])))
+    x = [float(row["f1_macro"]) for row in ordered]
+    y = [float(row["oos_stability"]) for row in ordered]
+    if estimand.startswith("within_algorithm_centered"):
+        for start in range(0, len(rows), 45):
+            x_mean = statistics.mean(x[start:start + 45])
+            y_mean = statistics.mean(y[start:start + 45])
+            x[start:start + 45] = [value - x_mean for value in x[start:start + 45]]
+            y[start:start + 45] = [value - y_mean for value in y[start:start + 45]]
+    if estimand.endswith("spearman"):
+        x, y = average_ranks(x), average_ranks(y)
+    return statistics.correlation(x, y)
+
+
 def verify(root: Path = ROOT) -> dict[str, int]:
     root = root.resolve()
     manifest_path = root / "asset_manifest.json"
@@ -45,7 +80,7 @@ def verify(root: Path = ROOT) -> dict[str, int]:
         raise ValueError("Paper asset manifest SHA-256 mismatch")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     assets = manifest["files"]
-    if len(assets) != 14 or len({asset["path"] for asset in assets}) != 14:
+    if len(assets) != 18 or len({asset["path"] for asset in assets}) != 18:
         raise ValueError("Paper asset inventory is incomplete or duplicated")
 
     for asset in assets:
@@ -114,6 +149,84 @@ def verify(root: Path = ROOT) -> dict[str, int]:
     group_counts = Counter((row["dataset"], row["model"]) for row in vertices)
     if len(group_counts) != 18 or set(group_counts.values()) != {46}:
         raise ValueError("RQ3 both-OOS vertex groups differ from the manuscript")
+
+    inference_root = root / "rq3_oos_inference"
+    inference = csv_rows(inference_root / "rq3_oos_seed_bootstrap_ci.csv")
+    new_vertices = csv_rows(inference_root / "rq3_oos_nine_seed_vertices.csv")
+    loo = csv_rows(inference_root / "rq3_oos_leave_one_seed_out.csv")
+    new_counts = Counter((row["dataset"], row["model"]) for row in new_vertices)
+    if len(new_counts) != 18 or set(new_counts.values()) != {45}:
+        raise ValueError("RQ3 nine-seed held-out vertices are incomplete")
+    if {int(row["seed"]) for row in new_vertices} != set(range(1, 10)):
+        raise ValueError("RQ3 held-out seed set differs from the manuscript")
+    if any(int(row["seed_clusters"]) != 9 or int(row["bootstrap_repetitions"]) != 10000
+           for row in inference):
+        raise ValueError("RQ3 held-out bootstrap design differs from the manuscript")
+    by_scope = {(row["scope_name"], row["estimand"]): row for row in inference}
+    if len(by_scope) != 20:
+        raise ValueError("RQ3 held-out scope grid is duplicated")
+    for (scope, estimand), row in by_scope.items():
+        if scope == "combined_without_lr":
+            subset = [item for item in new_vertices if item["model"] != "LR"]
+        else:
+            dataset = scope.split("_", 1)[0]
+            subset = [item for item in new_vertices if item["dataset"] == dataset
+                      and ("without_lr" not in scope or item["model"] != "LR")]
+        observed = correlation_from_vertices(subset, estimand)
+        if abs(observed - float(row["observed_correlation"])) > 1e-12:
+            raise ValueError(f"RQ3 vertex correlation differs: {scope} {estimand}")
+    for scope, (expected_marginal, expected_centered) in {
+        "edgeiiot_all_models": (-0.331, 0.015),
+        "cicids2017_all_models": (-0.296, 0.025),
+    }.items():
+        marginal = by_scope[(scope, "marginal_pearson")]
+        centered = by_scope[(scope, "within_algorithm_centered_pearson")]
+        if round(float(marginal["observed_correlation"]), 3) != expected_marginal:
+            raise ValueError(f"RQ3 held-out marginal result differs for {scope}")
+        if round(float(centered["observed_correlation"]), 3) != expected_centered:
+            raise ValueError(f"RQ3 held-out centered result differs for {scope}")
+        if not (float(centered["ci_lower"]) < 0 < float(centered["ci_upper"])):
+            raise ValueError(f"RQ3 centered interval does not include zero for {scope}")
+    if len({(row["scope_name"], row["estimand"], row["omitted_seed"]) for row in loo}) != 180:
+        raise ValueError("RQ3 leave-one-seed-out keys are duplicated")
+
+    rq4_mask = csv_rows(root / "rq4_mask_sensitivity/edgeiiot_group_valid_k5.csv")
+    expected_models = {"CB", "DNN", "DT", "ET", "LGBM", "LR", "LSTM", "RF", "XGB"}
+    if {row["model"] for row in rq4_mask} != expected_models:
+        raise ValueError("RQ4 categorical-mask sensitivity model coverage differs")
+    if any(row["dataset"] != "edgeiiot" or int(row["reference_rows"]) != 500
+           or int(row["primary_k"]) != 5 or int(row["heldout_rows"]) != 12739
+           or int(row["heldout_feature_groups"]) != 12734 for row in rq4_mask):
+        raise ValueError("RQ4 categorical-mask sensitivity evaluation support differs")
+    if any(int(row[f"{method}_original_fractional_rows"]) != (0 if row["model"] == "LR" else 500)
+           for row in rq4_mask for method in ("shap", "lime")):
+        raise ValueError("RQ4 fractional one-hot diagnostic differs")
+    for row in rq4_mask:
+        original = float(row["original_shap_minus_lime"])
+        valid = float(row["group_valid_shap_minus_lime"])
+        heldout = float(row["heldout_group_valid_shap_minus_lime"])
+        if abs(original - (float(row["shap_original_delta_f1_macro"]) -
+                           float(row["lime_original_delta_f1_macro"]))) > 1e-12:
+            raise ValueError(f"RQ4 original method contrast differs for {row['model']}")
+        if abs(valid - (float(row["shap_group_valid_delta_f1_macro"]) -
+                        float(row["lime_group_valid_delta_f1_macro"]))) > 1e-12:
+            raise ValueError(f"RQ4 group-valid method contrast differs for {row['model']}")
+        if abs(heldout - (float(row["heldout_group_valid_shap_delta_f1_macro"]) -
+                          float(row["heldout_group_valid_lime_delta_f1_macro"]))) > 1e-12:
+            raise ValueError(f"RQ4 held-out group-valid contrast differs for {row['model']}")
+        for prefix in ("group_valid", "heldout_group_valid"):
+            low = float(row[f"{prefix}_ci_lower"] if prefix == "heldout_group_valid"
+                        else row["group_valid_difference_ci_lower"])
+            high = float(row[f"{prefix}_ci_upper"] if prefix == "heldout_group_valid"
+                         else row["group_valid_difference_ci_upper"])
+            direction = "SHAP" if low > 0 else "LIME" if high < 0 else "inconclusive"
+            if row[f"{prefix}_direction"] != direction:
+                raise ValueError(f"RQ4 {prefix} interval direction differs for {row['model']}")
+    xgb = next(row for row in rq4_mask if row["model"] == "XGB")
+    if not (float(xgb["original_shap_minus_lime"]) < 0 <
+            float(xgb["group_valid_shap_minus_lime"]) and
+            float(xgb["heldout_group_valid_shap_minus_lime"]) > 0):
+        raise ValueError("RQ4 XGB masking-policy reversal differs from the manuscript")
 
     return {"assets": len(assets), "csvs": len(EXPECTED_CSV_ROWS), "figures": 4}
 
