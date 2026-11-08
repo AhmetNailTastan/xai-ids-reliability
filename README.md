@@ -41,4 +41,4 @@ The post hoc RQ4 one-hot-group-valid masking sensitivity is in `results/rq4_mask
 
 ## Citation and use
 
-Citation metadata are in [CITATION.cff](CITATION.cff). No software license is granted by this repository, and dataset terms remain with their providers. No archived release or article DOI is claimed here.
+Citation metadata are in [CITATION.cff](CITATION.cff). No software license is granted by this repository, and dataset terms remain with their providers. A Git tag can identify a fixed source snapshot; no article DOI is claimed here.

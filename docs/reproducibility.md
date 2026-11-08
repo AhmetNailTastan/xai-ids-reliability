@@ -6,6 +6,8 @@
 
 With the pinned dependencies installed, `python scripts/verify_repository.py` also runs pytest, a synthetic SHAP/LIME API check, and figure generation. The synthetic check is not a manuscript estimate. Reports and regenerated figures are stored in ignored directories.
 
+The supplementary file contains Tables S1-S26. Included aggregate CSVs support selected printed-value checks, but they do not independently reconstruct all 26 tables from raw experiments. In particular, configuration records and analyses based on row-level explanations, checkpoint predictions, or bootstrap draws require author-held inputs. Passing the repository checks must not be interpreted as a full S1-S26 experiment replay.
+
 ## Requires original inputs
 
 | Stage | Additional inputs |
@@ -16,7 +18,7 @@ With the pinned dependencies installed, `python scripts/verify_repository.py` al
 | RQ4 one-hot-group-valid mask sensitivity | Original Edge-IIoTset raw data, trusted seed-0/fold-0 model and preprocessing assets, fixed RQ4 rankings and checkpoint predictions; the held-out option also needs the original held-out prediction archive. |
 | RQ5 and final synthesis | Trained models, clean explanations, locked protocols, and earlier RQ1-RQ5 outputs. |
 
-The focused [Edge-IIoT Decision Tree replays](replay.md) start from the original raw CSV. They check 50 seed/fold classification results or one RQ1 Table 6 cell, not the whole study. The author's second-computer reports recorded 50/50 fold matches and a full 500-reference, ten-repeat RQ1 cell whose observed values and paired bootstrap confidence intervals matched the frozen targets to `1.1102230246251565e-16`. Those laptop reports were inspected separately; neither the raw data nor newly generated checkpoint tree is included here. The curated repository layout has not yet been rerun on that second computer.
+The focused [Edge-IIoT Decision Tree replays](replay.md) start from the original raw CSV. They check 50 seed/fold classification results or one RQ1 Table 6 cell, not the whole study. The author's second-computer reports recorded 50/50 fold matches and a full 500-reference, ten-repeat RQ1 cell whose observed values and paired bootstrap confidence intervals matched the frozen targets to `1.1102230246251565e-16`. A separate clean clone of commit `ecf30051ef908c3c0e5864c847b373a11eb4b4be` was also checked on that computer on 18 October 2026: the pinned installation, 17 tests, bundled-asset checks, aggregate paper-number audit, and 50-fold raw-data Decision Tree replay passed. These author-held reports do not establish raw-data reproduction of the remaining XAI analyses; neither the raw data nor the newly generated checkpoint tree is included here.
 
 ## Interpretation limits
 
